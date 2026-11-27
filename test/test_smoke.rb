@@ -50,6 +50,21 @@ class SmokeTest < Minitest::Test
     assert EuVatRatesData.valid_format?('atu12345678')
   end
 
+  def test_valid_format_handles_patterns_without_country_prefix
+    assert EuVatRatesData.valid_format?('NO123456789MVA')
+    assert EuVatRatesData.valid_format?('no123456789mva')
+    assert EuVatRatesData.valid_format?('TR1234567890')
+    assert EuVatRatesData.valid_format?('UA123456789')
+    assert EuVatRatesData.valid_format?('RS123456789')
+    assert EuVatRatesData.valid_format?('ME12345678')
+    assert EuVatRatesData.valid_format?('IS12345')
+    assert EuVatRatesData.valid_format?('ALJ12345678K')
+    refute EuVatRatesData.valid_format?('NO123456789')
+    refute EuVatRatesData.valid_format?('123456789MVA')
+    refute EuVatRatesData.valid_format?('TR123456789')
+    refute EuVatRatesData.valid_format?('UA12345678')
+  end
+
   def test_valid_format_rejects_malformed_input
     refute EuVatRatesData.valid_format?('')
     refute EuVatRatesData.valid_format?('INVALID')

@@ -71,7 +71,7 @@ module EuVatRatesData
 
   # Return true if vat_id matches the expected format for its country.
   # Input must include the country code prefix (e.g. "ATU12345678").
-  # Returns false when the country has no standardised format or the ID does not match.
+  # Returns false for unknown country codes or when the ID does not match.
   # Note: Greece uses the "EL" prefix, not "GR".
   # @param vat_id [String] VAT number string including country code prefix
   # @return [Boolean]
@@ -82,7 +82,10 @@ module EuVatRatesData
     code = "GR" if code == "EL"
     rate = get_rate(code)
     return false unless rate && rate["pattern"]
-    !!(vat_id.upcase =~ /\A#{rate["pattern"]}\z/)
+    # Most patterns carry the country prefix; the rest (NO, TR, UA, ...) describe
+    # the number without it and are tested against the part after the code.
+    subject = rate["pattern"].match?(/\A\^[A-Z]{2}/) ? vat_id : vat_id[2..]
+    !!(subject.upcase =~ /\A#{rate["pattern"]}\z/)
   end
 
   # Return the ISO 8601 date when EU data was last fetched from EC TEDB.
